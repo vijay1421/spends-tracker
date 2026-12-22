@@ -113,13 +113,13 @@ export const saveSalary = async (uid, monthKey, amount) => {
 // ─── SEED DEFAULT DATA (first login) ─────────────────────────────────────────
 export const seedDefaultData = async (uid) => {
   const defaultCategories = [
-    { id: "c1", name: "Food", color: "#F59E0B", icon: "🍜", budget: 8000 },
-    { id: "c2", name: "Travel", color: "#7C6EF8", icon: "🚗", budget: 5000 },
-    { id: "c3", name: "Shopping", color: "#22D3A5", icon: "🛍️", budget: 6000 },
-    { id: "c4", name: "Bills", color: "#EF4444", icon: "⚡", budget: 4000 },
-    { id: "c5", name: "Health", color: "#10B981", icon: "💊", budget: 3000 },
-    { id: "c6", name: "Entertainment", color: "#EC4899", icon: "🎬", budget: 2000 },
-    { id: "c7", name: "Groceries", color: "#F97316", icon: "🛒", budget: 5000 },
+    { id: "c1", name: "Food", color: "#F59E0B", icon: "utensils", budget: 8000 },
+    { id: "c2", name: "Travel", color: "#5B8DEF", icon: "car", budget: 5000 },
+    { id: "c3", name: "Shopping", color: "#C99A6B", icon: "bag", budget: 6000 },
+    { id: "c4", name: "Bills", color: "#E06C58", icon: "zap", budget: 4000 },
+    { id: "c5", name: "Health", color: "#6BA37C", icon: "heart", budget: 3000 },
+    { id: "c6", name: "Entertainment", color: "#D97757", icon: "film", budget: 2000 },
+    { id: "c7", name: "Groceries", color: "#4F9D96", icon: "cart", budget: 5000 },
   ];
   // Only seed if no categories exist yet
   const snap = await getDocs(userCol(uid, "categories"));
