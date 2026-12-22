@@ -276,10 +276,14 @@ function calculateEmiSchedule(emi) {
 }
 
 function getEmiTransactions(emis, monthKey) {
+  const now = new Date();
+  const today = getMonthKey(now) + "-" + String(now.getDate()).padStart(2, "0");
   const result = [];
   (Array.isArray(emis) ? emis : []).forEach((emi) => {
     const schedule = calculateEmiSchedule(emi);
     schedule.forEach((row) => {
+      // Scheduled dates are local YYYY-MM-DD. Only due instalments count as spending.
+      if (row.date > today) return;
       if (monthKey && row.date.slice(0, 7) !== monthKey) return;
       result.push({
         id: `emi_${emi.id}_${row.installment}`,
@@ -301,9 +305,197 @@ function getEmiTransactions(emis, monthKey) {
 }
 
 // ─── GLOBAL CSS ───────────────────────────────────────────────────────────────
+const sumAmounts = rows => rows.reduce((sum, row) => sum + Number(row.amount), 0);
+const shortDate = date => date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "2-digit" });
+
+function searchTransactions(rows, filters) {
+  const { query, from, to, account, kind, cats, sort } = filters;
+  const text = query.trim().toLowerCase();
+  const amount = text.replace(/[₹,\s]/g, "");
+  return rows.filter(t => {
+    const shared = t.source === "card" && t.myShare > 0 && Number(t.myShare) < Number(t.amount);
+    if (from && t.date < from || to && t.date > to) return false;
+    if (account && account !== (t.source === "card" ? t.cardId : "salary")) return false;
+    if (kind === "emi" && !t.isEmi || kind === "shared" && !shared || kind === "regular" && (shared || t.isEmi)) return false;
+    if (cats.length && !cats.includes(t.categoryId) && !(shared && cats.includes(t.myShareCategoryId))) return false;
+    return !text || [t.note, t.merchant, t.description].some(v => String(v || "").toLowerCase().includes(text))
+      || (amount && Number(amount) === Number(t.amount));
+  }).sort((a,b) => {
+    if (sort === "high") return b.amount - a.amount;
+    if (sort === "low") return a.amount - b.amount;
+    return (sort === "old" ? 1 : -1) * String(b.date).localeCompare(String(a.date));
+  });
+}
+
+const emptyFilters = { query: "", from: "", to: "", account: "", kind: "", cats: [], sort: "new" };
+
+function TransactionSearch({ rows, categories, cards, onOpen, onClose }) {
+  const [filters, setFilters] = useState(emptyFilters);
+  const [limit, setLimit] = useState(50);
+  const change = patch => { setFilters(prev => ({ ...prev, ...patch })); setLimit(50); };
+  const bind = key => ({ value: filters[key], onChange: e => change({ [key]: e.target.value }) });
+  const matches = searchTransactions(rows, filters);
+  const invalid = filters.from && filters.to && filters.from > filters.to;
+  const catName = id => categories.find(c => c.id === id)?.name || "Uncategorised";
+  return <div className="app-content finder">
+    <div className="ins-row"><h1 className="page-title">Transactions</h1><button onClick={onClose}>Done</button></div>
+    <input autoFocus type="search" aria-label="Search transactions" placeholder="Merchant, note or amount" {...bind("query")} />
+    <Card className="ins-panel">
+      <div className="ins-grid">
+        <label>From<input type="date" {...bind("from")} /></label>
+        <label>Through<input type="date" {...bind("to")} /></label>
+        <label>Account<select {...bind("account")}><option value="">All accounts</option><option value="salary">Salary</option>
+          {cards.map(c => <option key={c.id} value={c.id}>{c.name} {c.last4}</option>)}</select></label>
+        <label>Type<select {...bind("kind")}><option value="">All types</option><option value="regular">Regular</option><option value="shared">Shared</option><option value="emi">EMI</option></select></label>
+      </div>
+      <details><summary>Categories · {filters.cats.length || "All"}</summary>
+        <div className="ins-chips">{categories.map(c => {
+          const active = filters.cats.includes(c.id);
+          return <button key={c.id} aria-pressed={active} onClick={() => change({ cats: active ? filters.cats.filter(id => id !== c.id) : [...filters.cats,c.id] })}>{c.name}</button>;
+        })}</div>
+      </details>
+      <div className="ins-row"><select aria-label="Sort transactions" {...bind("sort")}>
+        <option value="new">Newest first</option><option value="old">Oldest first</option><option value="high">Highest amount</option><option value="low">Lowest amount</option>
+      </select><button onClick={() => change(emptyFilters)}>Reset</button></div>
+    </Card>
+    {invalid ? <p role="alert">Choose an end date on or after the start date.</p> :
+      <><div className="ins-row" aria-live="polite"><span>{matches.length} results · full amounts</span><b>{fmt(sumAmounts(matches))}</b></div>
+      {!matches.length && <p>No matching transactions. Try clearing a filter.</p>}
+      {matches.slice(0,limit).map(t => {
+        const account = t.source === "card" ? cards.find(c => c.id === t.cardId)?.name || "Card" : "Salary";
+        const shared = t.myShare > 0 && Number(t.myShare) < Number(t.amount);
+        return <button key={t.id} className="ins-row ins-result" onClick={() => onOpen(t)}>
+          <span>{t.note || t.merchant || catName(t.categoryId)}
+            <small>{shortDate(parseLocalDate(t.date))} · {account} · {catName(t.categoryId)}
+              {shared && t.myShareCategoryId && t.myShareCategoryId !== t.categoryId && " / " + catName(t.myShareCategoryId)}</small></span>
+          <b>{fmt(t.amount)}{shared && <small>My share {fmt(t.myShare)}</small>}</b>
+        </button>;
+      })}
+      {limit < matches.length && <button onClick={() => setLimit(limit + 50)}>Show more</button>}</>}
+  </div>;
+}
+
+function comparePeriods(month, getRows, today = new Date()) {
+  const [year, m] = month.split("-").map(Number);
+  const trend = Array.from({ length: 6 }, (_, i) => {
+    const key = getMonthKey(new Date(year, m - 6 + i, 1));
+    const { start, end } = getSalaryPeriod(key);
+    const rows = getRows(key).filter(t => parseLocalDate(t.date) <= today);
+    return { key, start, end, rows, total: sumAmounts(rows) };
+  });
+  const [previous, current] = trend.slice(-2);
+  if (today < current.start) return null;
+  if (today < current.end && today.toDateString() !== current.end.toDateString()) {
+    const dayNumber = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    const days = Math.min(dayNumber(today) - dayNumber(current.start), dayNumber(previous.end) - dayNumber(previous.start));
+    for (const period of [current, previous]) {
+      const cutoff = new Date(period.start);
+      cutoff.setDate(cutoff.getDate() + days);
+      period.end = cutoff;
+      period.rows = period.rows.filter(t => parseLocalDate(t.date) <= cutoff);
+    }
+  }
+  return { current, previous, trend };
+}
+
+function SpendingComparison({ month, getRows, categories }) {
+  const data = comparePeriods(month, getRows);
+  if (!data) return null;
+  const { current, previous, trend } = data;
+  const now = sumAmounts(current.rows), before = sumAmounts(previous.rows);
+  const peak = Math.max(1, ...trend.map(p => p.total));
+  const breakdown = [...new Set([...current.rows,...previous.rows].map(t => t.categoryId))].map(id => ({
+    id, name: categories.find(c => c.id === id)?.name || "Uncategorised",
+    value: sumAmounts(current.rows.filter(t => t.categoryId === id)),
+    prior: sumAmounts(previous.rows.filter(t => t.categoryId === id))
+  })).sort((a,b) => b.value - a.value);
+  const delta = (n, p) => <b style={{color:n > p ? T.danger : n < p ? T.success : T.textSecondary}}>
+    {n > p ? "↑ " : n < p ? "↓ " : ""}{fmt(Math.abs(n-p))}{p > 0 && n !== p ? " (" + (100*Math.abs(n-p)/p).toFixed(1) + "%)" : ""}
+  </b>;
+  return <Card className="ins-panel ins-compare">
+    <details key={month}><summary>Monthly comparison <span>{delta(now,before)}</span></summary>
+      {[current,previous].map(p => <div className="ins-row" key={p.key}><span>{shortDate(p.start)} – {shortDate(p.end)}</span><b>{fmt(sumAmounts(p.rows))}</b></div>)}
+      <small>Salary periods · matched days while in progress</small>
+      <h3>Six-month trend</h3>
+      <div className="ins-trend">{trend.map(p => <div key={p.key} title={fmt(p.total)}>
+        <small>{fmtK(p.total)}</small><i style={{ height: 2 + 58*p.total/peak, background: p === current ? T.accent : "#737987" }} />
+        {getMonthLabel(p.key).split(" ")[0]}</div>)}</div>
+      <small>Full periods · latest spending through today</small>
+      {breakdown[0]?.value > 0 && <h3>Top category · {breakdown[0].name}</h3>}
+      <div className="ins-table"><span>Category</span><span>Prior</span><span>Selected</span><span>Change</span></div>
+      {breakdown.map(c => <div className="ins-table" key={c.id}><span>{c.name}</span><span>{fmt(c.prior)}</span><span>{fmt(c.value)}</span>{delta(c.value,c.prior)}</div>)}
+    </details>
+  </Card>;
+}
+
+function emiOverview(emis, today = new Date()) {
+  const plans = emis.map(emi => {
+    const schedule = calculateEmiSchedule(emi);
+    const remaining = schedule.filter(r => parseLocalDate(r.date) > today);
+    return { emi, schedule, remaining, principal: remaining[0]?.openingBalance || 0 };
+  });
+  const future = plans.flatMap(p => p.remaining).sort((a,b) => a.date.localeCompare(b.date));
+  return {
+    plans, active: plans.filter(p => p.remaining.length).length,
+    principal: plans.reduce((s,p) => s+p.principal,0),
+    interest: future.reduce((s,r) => s+r.interest,0),
+    next: future[0], commitment: sumAmounts(plans.map(p => p.remaining[0]).filter(Boolean))
+  };
+}
+
+function EmiSummary({ summary, cards }) {
+  const { plans, principal, active, interest, next, commitment } = summary;
+  const money = n => fmt(Math.round(n));
+  return <Card className="ins-panel">
+    <div className="ins-row"><strong>Outstanding principal</strong><b style={{color:T.accent,fontSize:19}}>{money(principal)}</b></div>
+    <div className="ins-grid">
+      <span><small>Monthly commitment</small>{money(commitment)}</span>
+      <span><small>Remaining interest</small>{money(interest)}</span>
+      <span><small>Active plans</small>{active} of {plans.length}</span>
+      <span><small>Next EMI</small>{next ? shortDate(parseLocalDate(next.date)) : "None"}</span>
+    </div>
+    <small>Estimated from schedules. Monthly commitment adds the next instalment of each active plan, including GST.</small>
+    {active > 0 && <details><summary>Principal by card</summary>
+      {[...new Set(plans.filter(p => p.remaining.length).map(p => p.emi.cardId))].map(id =>
+        <div className="ins-row" key={id}><span>{cards.find(c => c.id === id)?.name || "Card"}</span>
+          <b>{money(plans.filter(p => p.emi.cardId === id).reduce((s,p) => s+p.principal,0))}</b></div>)}
+    </details>}
+  </Card>;
+}
+
 const globalCSS = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
   :root { color-scheme: dark; }
+  .ins-panel, .finder { font-size:13px; font-variant-numeric:tabular-nums; }
+  .ins-panel { padding:16px; margin-bottom:14px; }
+  .ins-compare { grid-column:1/-1; }
+  .ins-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .ins-panel .ins-row + .ins-row, .ins-panel summary + .ins-row { margin-top:12px; }
+  .ins-panel small,.finder small { display:block; font-size:11px; line-height:1.5; color:#a1a1aa; margin-top:5px; font-weight:400; }
+  .ins-panel summary { cursor:pointer; font-weight:600; line-height:22px; }
+  .ins-panel summary span { float:right; font-size:12px; }
+  .ins-panel h3 { font-size:13px; margin:18px 0 10px; }
+  .ins-panel details:not(:first-child),.finder details { margin:14px 0 0; border-top:1px solid #ffffff15; padding-top:12px; }
+  .ins-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:10px 0; font-size:15px; font-weight:600; }
+  .ins-grid label { font-size:12px; color:#ccc; }
+  .ins-table { display:grid; grid-template-columns:1.2fr .85fr .85fr 1.1fr; gap:5px; text-align:right; border-top:1px solid #ffffff15; padding:9px 0; font-size:12px; overflow-wrap:anywhere; }
+  .ins-table span:first-child { text-align:left; }
+  .ins-trend { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:end; text-align:center; font-size:11px; }
+  .ins-trend i { display:block; width:50%; max-width:40px; margin:6px auto; border-radius:4px; }
+  .ins-trend small { font-size:10px; overflow-wrap:anywhere; }
+  .finder { max-width:800px; margin:auto; }
+  .finder input,.finder select { padding:10px 8px; margin-top:5px; width:100%; min-height:42px; border-radius:10px; background:#242429; border:1px solid #ffffff19; color:white; font-size:14px; }
+  .finder > input { margin:16px 0; font-size:16px; }
+  .finder button,.ins-open { background:#f59e0b16; color:#f59e0b; border:1px solid #f59e0b40; border-radius:10px; padding:9px 12px; cursor:pointer; font-weight:600; }
+  .ins-open { display:inline-flex; align-items:center; gap:6px; }
+  .finder .ins-row select { width:auto; }
+  .finder details { margin-bottom:10px; }
+  .ins-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .finder button[aria-pressed=false] { background:#222228; color:#ccc; border-color:transparent; }
+  .finder .ins-result { width:100%; border:none; background:none; border-bottom:1px solid #ffffff16; text-align:left; padding:15px 0; color:white; overflow-wrap:anywhere; }
+  .ins-result b { flex-shrink:0; text-align:right; }
+  .finder > p,.finder > .ins-row { margin-bottom:12px; }
+  .finder .ins-result:hover { background:#ffffff08; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body, #root { height: 100%; background: ${T.bg}; color: ${T.text}; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   body { overflow: hidden; }
@@ -876,6 +1068,7 @@ function AddTransactionSheet({ onClose, categories, cards, onSave, editTxn, defa
   const handleSave = () => {
     if (!canSave) return;
     const txn = { id: editTxn?.id || "t" + Date.now(), amount: parsedAmount, date, categoryId, cardId, note, source: cardId === "salary" ? "salary" : "card", createdAt: editTxn?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+    if (editTxn?.merchant) txn.merchant = editTxn.merchant;
     if (isCard && Number.isFinite(parsedMyShare) && parsedMyShare > 0 && parsedMyShare <= parsedAmount) {
       txn.myShare = parsedMyShare;
       txn.myShareCategoryId = parsedMyShare < parsedAmount ? (myShareCategoryId || null) : null;
@@ -1032,6 +1225,7 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
   const [selectedMonth, setSelectedMonth] = useState(calendarMonth);
   const [selectedDay, setSelectedDay] = useState(null);
   const [expandedHomeCat, setExpandedHomeCat] = useState(null);
+  const [searching, setSearching] = useState(false);
 
   // Card categories (exclude salary-only)
   const cardCategories = categories.filter((c) => !c.salaryOnly);
@@ -1093,11 +1287,17 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
   const periodRangeLabel = `${periodStart.getDate()} ${periodStart.toLocaleString("en-IN", { month: "short" })} – ${periodEnd.getDate()} ${periodEnd.toLocaleString("en-IN", { month: "short" })}`;
 
   return (
+    searching ? <TransactionSearch rows={[...transactions, ...emiTxns]} categories={categories} cards={cards}
+      onOpen={handleRowClick} onClose={() => setSearching(false)} /> :
     <div className="app-content home-page">
       {/* Header & Period Selector */}
       <div className="page-head" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
           <h1 className="page-title">Overview</h1>
+          <button className="ins-open" onClick={() => setSearching(true)}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+            Search
+          </button>
           <div className="tabular" style={{ fontSize: 12, color: T.textSecondary, fontWeight: 500 }}>{getMonthLabel(selectedMonth)} · {periodRangeLabel}</div>
         </div>
         <div className="period-control">
@@ -1131,6 +1331,7 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
         </Card>
       </div>
 
+      <SpendingComparison month={selectedMonth} getRows={getMonthTxns} categories={categories} />
       {/* Bar Chart */}
       <Card className="activity-card" style={{ marginBottom: 12, padding: "18px 17px 15px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
@@ -1232,12 +1433,7 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
       <Card className="recent-list" style={{ padding: 0 }}>
         <div className="section-title" style={{ padding: "18px 17px 12px" }}>Recent transactions</div>
         {(() => {
-          const today = new Date();
-          const localTodayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-          const recentTxns = [
-            ...transactions,
-            ...emiTxns.filter((t) => parseLocalDate(t.date) <= localTodayMidnight),
-          ]
+          const recentTxns = [...transactions, ...emiTxns]
             .filter((t) => !salaryOnlyIds.has(t.categoryId))
             .sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date))
             .slice(0, 10);
@@ -1975,6 +2171,7 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
     return { start, end };
   };
 
+  const summary = emiOverview(emis);
   const getCardTxns = (card, monthKey) => {
     const { start, end } = getBillingPeriod(card, monthKey);
     const actual = transactions.filter((t) => { const d = parseLocalDate(t.date); return t.cardId === card.id && d >= start && d <= end; });
@@ -2010,24 +2207,26 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
 
       {emis.length > 0 && (
         <div className="emi-section" style={{ marginBottom: 20 }}>
+          <EmiSummary summary={summary} cards={cards} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>Active EMIs</div>
-            <div className="tabular" style={{ fontSize: 11, color: T.textMuted }}>{emis.length} active</div>
+            <div className="section-title">EMI plans</div>
+            <div className="tabular" style={{ fontSize: 11, color: T.textMuted }}>{summary.active} active</div>
           </div>
           <Card>
-            {emis.map((emi, idx) => {
-              const schedule = calculateEmiSchedule(emi);
-              const today = new Date();
-              const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-              const paid = schedule.filter((r) => parseLocalDate(r.date) <= todayMidnight).length;
-              const next = schedule.find((r) => parseLocalDate(r.date) >= todayMidnight) || schedule[schedule.length - 1];
+            {summary.plans.map(({ emi, schedule, remaining, principal }, idx) => {
+              const paid = schedule.length - remaining.length;
+              const next = remaining[0];
               const card = cards.find((c) => c.id === emi.cardId);
               const cat = categories.find((c) => c.id === emi.categoryId);
               const isLast = idx === emis.length - 1;
               return (
                 <div key={emi.id} style={{ padding: "13px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderBottom: isLast ? "none" : "1px solid rgba(255, 255, 255, 0.06)" }}>
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{emi.name}</div>
+                    <div style={{ margin: "7px 0" }}><ProgressBar value={paid} max={schedule.length || 1} color={T.accent} /></div>
+                    <div style={{ fontSize: 11, color: T.textSecondary }}>{next
+                      ? fmt(Math.round(principal)) + " principal · " + remaining.length + " left · Ends " + shortDate(parseLocalDate(schedule[schedule.length - 1].date))
+                      : "Completed"}</div>
                     <div className="tabular" style={{ fontSize: 11, color: T.textMuted, marginTop: 3 }}>{card?.name || "Card"} · {cat?.name || "No category"} · {Math.min(paid, emi.tenure)}/{emi.tenure}</div>
                     {next && <div className="tabular" style={{ fontSize: 11, color: T.accent, marginTop: 3 }}>Next: {fmt(Math.round(next.amount))} · {next.date}</div>}
                   </div>
@@ -2550,6 +2749,24 @@ export class ErrorBoundary extends Component {
 
 // ─── ROOT APP ─────────────────────────────────────────────────────────────────
 export default function App() {
+  // Refresh date-dependent views when the PWA stays open overnight.
+  const [, setLocalDay] = useState(() => new Date().toDateString());
+  useEffect(() => {
+    let timer;
+    const refreshDay = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setLocalDay(now.toDateString());
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(refreshDay, midnight - now);
+    };
+    refreshDay();
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, []);
   const [user, setUser] = useState(undefined);
   const [authLoading, setAuthLoading] = useState(false);
   const [page, setPage] = useState("home");
@@ -2651,6 +2868,7 @@ export default function App() {
       categoryId: item.categoryId,
       cardId: resolvedCardId,
       note: item.note || item.merchant,
+      merchant: item.merchant || "",
       source: item.type === "card" ? "card" : "salary",
       createdAt: new Date().toISOString(),
       updatedAt: serverTimestamp(),
