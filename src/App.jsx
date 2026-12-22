@@ -88,22 +88,22 @@ async function seedDefaultData(uid) {
 
 // ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
 const T = {
-  bg: "#0E0E10",
-  card: "#17171B",
-  cardElevated: "#222228",
-  border: "rgba(255, 255, 255, 0.09)",
-  borderStrong: "rgba(255, 255, 255, 0.16)",
-  accent: "#F59E0B",
-  accentSoft: "rgba(245, 158, 11, 0.14)",
-  text: "#FAFAFA",
-  textSecondary: "#A1A1AA",
-  textMuted: "#71717A",
-  success: "#22C55E",
-  successSoft: "rgba(34, 197, 94, 0.14)",
-  warning: "#FB923C",
-  warningSoft: "rgba(251, 146, 60, 0.14)",
-  danger: "#EF4444",
-  dangerSoft: "rgba(239, 68, 68, 0.14)",
+  bg: "#101418",
+  card: "#192027",
+  cardElevated: "#242D36",
+  border: "rgba(212, 226, 238, 0.10)",
+  borderStrong: "rgba(212, 226, 238, 0.22)",
+  accent: "#EAC478",
+  accentSoft: "rgba(234, 196, 120, 0.12)",
+  text: "#F5F7FA",
+  textSecondary: "#B7C2CD",
+  textMuted: "#91A1AF",
+  success: "#57D6A0",
+  successSoft: "rgba(87, 214, 160, 0.12)",
+  warning: "#F6AD6A",
+  warningSoft: "rgba(246, 173, 106, 0.13)",
+  danger: "#FF838B",
+  dangerSoft: "rgba(255, 131, 139, 0.12)",
   white: "#FFFFFF",
 };
 
@@ -303,24 +303,125 @@ function getEmiTransactions(emis, monthKey) {
 // ─── GLOBAL CSS ───────────────────────────────────────────────────────────────
 const globalCSS = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body, #root { height: 100%; background: #0E0E10; color: #FAFAFA; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body, #root { height: 100%; background: ${T.bg}; color: ${T.text}; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   body { overflow: hidden; }
-  ::-webkit-scrollbar { width: 0; height: 0; }
-  * { -webkit-tap-highlight-color: transparent; }
-  input, textarea, select { font-family: inherit; min-width: 0; }
-  button { font-family: inherit; }
-  button:focus { outline: none; }
-  input:focus, textarea:focus, select:focus { border-color: rgba(255, 255, 255, 0.16) !important; }
+  input, textarea, select, button { font-family: inherit; min-width: 0; }
+  button { transition: background-color .18s ease, border-color .18s ease, filter .18s ease, transform .18s ease; }
+  button:disabled { opacity: .65; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid ${T.accent} !important; outline-offset: 2px; }
+  input:focus, textarea:focus, select:focus { border-color: ${T.accent} !important; }
+  input::placeholder, textarea::placeholder { color: ${T.textMuted}; opacity: .85; }
+  @media (hover: hover) { button:not(:disabled):hover { filter: brightness(1.13); } }
   .tabular { font-variant-numeric: tabular-nums; }
-  .card-border { border: 1px solid rgba(255, 255, 255, 0.09); }
+  .card-border { border: 1px solid ${T.border}; box-shadow: 0 3px 10px rgba(0,0,0,.08); min-width: 0; }
+  .app-shell { height: 100dvh; width: 100%; display: flex; flex-direction: column; background: ${T.bg}; margin: 0 auto; min-width: 0; overflow: hidden; }
+  .mobile-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px; background: ${T.bg}; border-bottom: 1px solid ${T.border}; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 15px; letter-spacing: -.45px; color: ${T.text}; white-space: nowrap; }
+  .brand-mark { display: inline-flex; width: 33px; height: 33px; border-radius: 10px; align-items: center; justify-content: center; background: ${T.accent}; color: ${T.bg}; flex-shrink: 0; box-shadow: 0 2px 10px rgba(234,196,120,.12); }
+  .mobile-inbox { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; background: ${T.accentSoft}; border: 1px solid ${T.border}; border-radius: 11px; padding: 6px 10px; color: ${T.accent}; font-weight: 650; font-size: 12px; cursor: pointer; }
+  .app-main { flex: 1; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+  .app-content { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; padding: 22px 18px 30px; scrollbar-width: thin; scrollbar-color: ${T.cardElevated} transparent; }
+  .page-title { font-size: 28px !important; line-height: 1.15; letter-spacing: -1px !important; font-weight: 750 !important; }
+  .period-control { display: flex; gap: 4px; overflow-x: auto; background: ${T.card}; border: 1px solid ${T.border}; border-radius: 13px; padding: 4px; scrollbar-width: none; }
+  .period-control button { font-size: 12px !important; min-height: 40px !important; border-radius: 9px !important; flex: 1 0 auto !important; }
+  .period-control button[aria-pressed="true"] { box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .page-head { min-width: 0; }
+  .section-title { font-size: 16px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -.2px !important; color: ${T.text} !important; }
+  .home-summary { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 12px; margin-bottom: 16px; }
+  .metric-card { min-height: 142px; padding: 17px 14px; }
+  .metric-hero { background: radial-gradient(ellipse at 100% 0%, rgba(234,196,120,.19), transparent 67%), linear-gradient(135deg, #293139, #1B252B 68%) !important; border-color: rgba(234,196,120,.25) !important; }
+  .metric-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; color: ${T.textSecondary}; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+  .metric-icon { display: inline-flex; width: 28px; height: 28px; border-radius: 9px; align-items: center; justify-content: center; background: ${T.accentSoft}; color: ${T.accent}; }
+  .metric-value { font-size: clamp(20px, 5.2vw, 33px); font-weight: 750; letter-spacing: -.8px; line-height: 1.1; overflow-wrap: anywhere; }
+  .metric-sub { font-size: 11px; color: ${T.textMuted}; margin-top: 8px; line-height: 1.45; }
+  .metric-budget .metric-value { margin-bottom: 9px; }
+  .activity-card, .category-chart { min-width: 0; }
+  .chart-heading { font-size: 16px; font-weight: 700; letter-spacing: -.25px; }
+  .daily-chart { --chart-max: 112px; }
+  .daily-chart-plot { height: calc(var(--chart-max) + 24px); position: relative; }
+  .chart-legend { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 0; overflow-y: auto; max-height: 190px; scrollbar-width: thin; }
+  .donut-layout { display: flex; align-items: center; gap: 18px; width: 100%; min-width: 0; }
+  .donut-ring { flex-shrink: 0; position: relative; }
+  .scroll-x { overflow-x: auto; overflow-y: hidden; display: flex; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .scroll-x::-webkit-scrollbar, .period-control::-webkit-scrollbar { display: none; }
+  .snap-start { scroll-snap-align: start; flex-shrink: 0; }
+  .util-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .util-card { margin-bottom: 0 !important; align-self: start; }
+  .card-heading-icon { width: 40px; height: 40px; border-radius: 12px; background: ${T.cardElevated}; border: 1px solid ${T.border}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .payment-line { display: flex; align-items: center; gap: 6px; color: ${T.success}; font-size: 11px; line-height: 1.4; margin-top: 12px; }
+  .card-money { font-size: 24px; font-weight: 750; letter-spacing: -.65px; line-height: 1.16; overflow-wrap: anywhere; }
+  .card-action { min-height: 36px; display: inline-flex; align-items: center; gap: 5px; background: ${T.accentSoft}; border: 1px solid ${T.borderStrong}; color: ${T.accent}; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 650; cursor: pointer; flex-shrink: 0; }
+  .app-nav { display: flex; align-items: center; justify-content: space-around; gap: 2px; flex-shrink: 0; padding: 6px 8px max(8px, env(safe-area-inset-bottom, 8px)); background: ${T.card}; border-top: 1px solid ${T.border}; z-index: 50; min-height: 66px; }
+  .nav-link { border: none; background: transparent; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; min-height: 50px; color: ${T.textSecondary}; cursor: pointer; border-radius: 11px; }
+  .nav-link[aria-current="page"] { color: ${T.accent}; background: ${T.accentSoft}; }
+  .nav-label { font-size: 11px; font-weight: 550; }
+  .nav-link[aria-current="page"] .nav-label { font-weight: 700; }
+  .nav-count { position: absolute; top: 2px; left: calc(50% + 8px); background: ${T.accent}; color: ${T.bg}; font-size: 10px; line-height: 16px; border-radius: 99px; padding: 0 5px; font-weight: 750; }
+  .add-nav { order: 2; display: flex; align-items: center; justify-content: center; flex: .9; }
+  .add-nav button { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 16px; border: none; background: ${T.accent}; color: ${T.bg}; font-weight: 750; cursor: pointer; box-shadow: 0 4px 14px rgba(234,196,120,.14); }
+  .nav-link[data-page="home"] { order: 0; } .nav-link[data-page="salary"] { order: 1; } .nav-link[data-page="cards"] { order: 3; } .nav-link[data-page="setup"] { order: 4; }
+  .desktop-only { display: none; }
+  .review-section:empty { display: none; }
+  .util-summary { cursor: pointer; }
+  .slide-up { animation: slideUp .28s cubic-bezier(.32,.72,0,1); box-shadow: 0 -15px 80px rgba(0,0,0,.3); }
+  .sheet-overlay { backdrop-filter: blur(4px); }
   @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .slide-up { animation: slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
-  .fade-in { animation: fadeIn 0.2s ease; }
-  .scroll-x { overflow-x: auto; overflow-y: hidden; display: flex; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-  .snap-start { scroll-snap-align: start; flex-shrink: 0; }
+  .fade-in { animation: fadeIn .2s ease; }
   @keyframes undoProgress { from { width: 100%; } to { width: 0%; } }
+  .auth-screen { background: radial-gradient(ellipse at 50% 15%, rgba(234,196,120,.11), transparent 52%), ${T.bg} !important; max-width: none !important; }
+  .auth-screen h1 { letter-spacing: -.9px; }
+  .auth-screen button { width: min(100%, 340px); justify-content: center; min-height: 52px; }
+  .salary-summary-card { background: linear-gradient(155deg,#222E36,${T.card} 55%) !important; }
+  @media (min-width: 650px) and (max-width: 899px) {
+    .app-content { padding: 26px 30px 36px; }
+    .util-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .util-card[data-expanded="true"] { grid-column: 1/-1; }
+  }
+  @media (min-width: 900px) {
+    .app-shell { flex-direction: row; }
+    .mobile-topbar { display: none; }
+    .desktop-only { display: flex; }
+    .app-nav { order: -1; width: 226px; padding: 30px 16px 22px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px; border: none; border-right: 1px solid ${T.border}; background: #151B21; }
+    .app-nav .brand { padding: 0 11px 26px; font-size: 15px; }
+    .app-nav .brand-mark { width: 36px; height: 36px; }
+    .nav-link { order: 0 !important; flex: 0 0 auto; flex-direction: row; padding: 0 13px; gap: 12px; justify-content: flex-start; min-height: 46px; text-align: left; }
+    .nav-link[aria-current="page"] { border: 1px solid rgba(234,196,120,.16); }
+    .nav-label { font-size: 13px; }
+    .nav-count { position: static; margin-left: auto; }
+    .add-nav { order: 5; flex: 0 0 auto; margin-top: 20px; }
+    .add-nav button { width: 100%; height: 46px; border-radius: 11px; font-size: 13px; }
+    .nav-profile { order: 6; margin-top: auto; min-width: 0; align-items: center; gap: 10px; border-top: 1px solid ${T.border}; padding: 17px 5px 0; }
+    .profile-avatar { width: 34px; height: 34px; display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: ${T.accentSoft}; font-size: 14px; font-weight: 700; color: ${T.accent}; }
+    .app-content { padding: 32px clamp(24px, 3vw, 46px) 40px; max-width: 1450px; margin: 0 auto; }
+    .page-title { font-size: 32px !important; }
+    .home-page, .salary-page, .cards-page, .settings-page { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-content: start; align-items: start; }
+    .home-page { grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); }
+    .home-page > *, .salary-page > *, .cards-page > *, .settings-page > * { min-width: 0; margin-bottom: 0 !important; }
+    .page-head, .home-summary, .cards-month, .util-section, .emi-section, .review-section { grid-column: 1/-1; }
+    .metric-card { min-height: 166px; padding: 22px 24px; }
+    .home-summary { gap: 20px; margin: 0; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); }
+    .metric-value { font-size: 34px; }
+    .metric-sub { font-size: 12px; }
+    .metric-head { font-size: 13px; margin-bottom: 16px; }
+    .activity-card, .category-chart { align-self: stretch; }
+    .daily-chart { --chart-max: 144px; }
+    .util-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .util-card[data-expanded="true"] { grid-column: 1/-1; }
+    .sheet-overlay { align-items: center !important; justify-content: center !important; padding: 20px; }
+    .slide-up { max-width: 530px !important; border-radius: 20px !important; border-bottom: 1px solid ${T.border} !important; padding: 24px !important; animation: fadeIn .18s ease; max-height: calc(100dvh - 48px) !important; }
+    .sheet-handle { display: none; }
+    .salary-page > .salary-month { grid-column: auto; }
+    .salary-page > .salary-categories { grid-column: 1/-1; }
+    .salary-page > .salary-donut { align-self: start; }
+    .salary-calendar { max-width: 410px; margin: 0 auto; }
+  }
+  @media (min-width: 1450px) { .app-nav { width: 250px; } .util-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 360px) { .app-content { padding-inline: 12px; } .home-summary { gap: 8px; } .metric-card { padding: 13px 11px; } .metric-value { font-size: 20px; } .donut-layout { gap: 10px; flex-direction: column; align-items: stretch; } .donut-ring { align-self: center; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 `;
 
 // ─── CRISP SVG ICONS (1.75px stroke) ───────────────────────────────────────────
@@ -493,22 +594,49 @@ function CategoryIcon({ icon, size = 16, color = "currentColor" }) {
 }
 
 // ─── SHARED COMPONENTS ────────────────────────────────────────────────────────
-function Card({ children, style, onClick, className = "" }) {
+function Card({ children, style, onClick, className = "", expanded }) {
   return (
-    <div onClick={onClick} className={"card-border " + className}
-      style={{ background: T.card, borderRadius: 14, border: "1px solid " + T.border, overflow: "hidden", cursor: onClick ? "pointer" : "default", ...style }}>
+    <div onClick={onClick} className={"card-border " + className} data-expanded={expanded === undefined ? undefined : String(expanded)}
+      style={{ background: T.card, borderRadius: 17, border: "1px solid " + T.border, overflow: "hidden", cursor: onClick ? "pointer" : "default", ...style }}>
       {children}
     </div>
   );
 }
 
-function ProgressBar({ value, max, color, height = 6 }) {
-  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
-  const isOver = max > 0 ? value > max : false;
-  const barColor = isOver || pct >= 100 ? T.danger : pct >= 75 ? T.warning : color || T.success;
+// Chart colors come from Setup. Unknown/deleted categories use a neutral color.
+const getChartColor = (color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : T.textMuted;
+
+function getCategorySpendSegments(transactions, categories) {
+  const totals = new Map();
+  const known = new Map(categories.map((cat) => [cat.id, cat]));
+  for (const txn of transactions) {
+    const amount = Number(txn.amount);
+    if (!Number.isFinite(amount)) continue;
+    const key = known.has(txn.categoryId) ? txn.categoryId : null;
+    totals.set(key, (totals.get(key) || 0) + amount);
+  }
+  const segments = categories.map((cat) => ({
+    id: cat.id, name: cat.name, color: getChartColor(cat.color), value: totals.get(cat.id) || 0,
+  }));
+  if (totals.has(null)) segments.push({ id: null, name: "Other", color: T.textMuted, value: totals.get(null) });
+  // Progress/chart totals retain their existing net values; only positive contributions
+  // can occupy a colored segment.
+  return segments.filter((segment) => segment.value > 0);
+}
+
+function ProgressBar({ value, max, color, segments = [], height = 6 }) {
+  const pct = max > 0 ? Math.max(0, Math.min((value / max) * 100, 100)) : 0;
+  const totalSegments = segments.reduce((sum, segment) => sum + segment.value, 0);
   return (
-    <div style={{ background: T.cardElevated, borderRadius: 999, height, overflow: "hidden" }}>
-      <div style={{ width: pct + "%", height: "100%", background: barColor, borderRadius: 999, transition: "width 0.5s ease" }} />
+    <div role="progressbar" aria-label="Amount used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}
+      aria-valuetext={max > 0 ? `${fmt(value)} of ${fmt(max)}` : "No limit set"}
+      style={{ background: "rgba(183, 194, 205, 0.12)", borderRadius: 999, height, overflow: "hidden" }}>
+      <div style={{ width: pct + "%", height: "100%", display: "flex", background: totalSegments > 0 ? "transparent" : getChartColor(color), borderRadius: 999, overflow: "hidden", transition: "width 0.5s ease" }}>
+        {totalSegments > 0 && segments.map((segment) => (
+          <div key={segment.id ?? "other"} title={`${segment.name}: ${fmt(segment.value)}`}
+            style={{ width: (segment.value / totalSegments * 100) + "%", height: "100%", flexShrink: 0, background: segment.color }} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -610,7 +738,7 @@ function MonthScroller({ months, renderMonth, currentMonth, onMonthChange }) {
   );
 }
 
-function DonutChart({ data, total, size = 104, label }) {
+function DonutChart({ data, total, size = 116, label }) {
   const r = (size - 20) / 2, cx = size / 2, cy = size / 2, circumference = 2 * Math.PI * r;
   let offset = 0;
   const segments = data.map((d) => {
@@ -620,22 +748,22 @@ function DonutChart({ data, total, size = 104, label }) {
     return seg;
   });
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", minWidth: 0 }}>
-      <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
+    <div className="donut-layout">
+      <div className="donut-ring" style={{ width: size, height: size }}>
         <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke={T.cardElevated} strokeWidth={10} />
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke={T.cardElevated} strokeWidth={12} />
           {segments.map((s, i) => (
-            <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={s.color} strokeWidth={10}
+            <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={s.color} strokeWidth={12}
               strokeDasharray={s.dash + " " + (circumference - s.dash)}
               strokeDashoffset={-s.offset} strokeLinecap="round" />
           ))}
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <div className="tabular" style={{ fontSize: 12, fontWeight: 700, color: T.text }}>{fmtK(total)}</div>
+          <div className="tabular" style={{ fontSize: 15, fontWeight: 750, color: T.text }}>{fmtK(total)}</div>
           <div style={{ fontSize: 9, color: T.textSecondary, textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 1 }}>{label || "total"}</div>
         </div>
       </div>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: segments.length > 5 ? 6 : 8, maxHeight: 152, overflowY: "auto" }}>
+      <div className="chart-legend">
         {segments.map((s, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}>
             <div style={{ width: 7, height: 7, borderRadius: 999, background: s.color, flexShrink: 0 }} />
@@ -651,7 +779,7 @@ function DonutChart({ data, total, size = 104, label }) {
   );
 }
 
-function DailyBarChart({ transactions, monthKey, onDayTap }) {
+function DailyBarChart({ transactions, categories, monthKey, onDayTap }) {
   const [hoveredDate, setHoveredDate] = useState(null);
   const { start, end } = getSalaryPeriod(monthKey);
   const today = new Date();
@@ -664,13 +792,18 @@ function DailyBarChart({ transactions, monthKey, onDayTap }) {
     const dateStr = cursor.getFullYear() + "-" + String(cursor.getMonth() + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
     const dayTxns = safeTxns.filter((t) => t.date === dateStr);
     const total = dayTxns.reduce((s, t) => s + t.amount, 0);
-    dailyData.push({ day, dateStr, total, isToday: dateStr === todayStr });
+    dailyData.push({ day, dateStr, total, segments: getCategorySpendSegments(dayTxns, categories), isToday: dateStr === todayStr });
     cursor.setDate(cursor.getDate() + 1);
   }
   const maxVal = Math.max(...dailyData.map((d) => d.total), 1);
+  const shownCategories = new Map();
+  dailyData.forEach((d) => {
+    if (d.total > 0) d.segments.forEach((segment) => shownCategories.set(segment.id, segment));
+  });
+  const legend = [...shownCategories.values()];
   const hoveredItem = hoveredDate ? dailyData.find((d) => d.dateStr === hoveredDate) : null;
   return (
-    <div>
+    <div className="daily-chart">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, minHeight: 18 }}>
         <div className="tabular" style={{ fontSize: 10, color: T.textMuted }}>Peak: {fmtK(maxVal)}</div>
         {hoveredItem && hoveredItem.total > 0 && (
@@ -679,32 +812,46 @@ function DailyBarChart({ transactions, monthKey, onDayTap }) {
           </div>
         )}
       </div>
-      <div style={{ position: "relative", height: 108 }}>
+      <div className="daily-chart-plot">
         {/* Subtle horizontal baseline and mid-gridlines */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, borderTop: "1px dashed rgba(255, 255, 255, 0.06)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 44, borderTop: "1px dashed rgba(255, 255, 255, 0.06)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: "calc(var(--chart-max) / 2)", borderTop: "1px dashed rgba(255, 255, 255, 0.06)", pointerEvents: "none" }} />
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 18, borderBottom: "1px solid " + T.border, pointerEvents: "none" }} />
         <div style={{ position: "relative", display: "flex", alignItems: "flex-end", gap: 2, height: "100%", padding: "0 2px" }}>
           {dailyData.map((d) => {
             const h = Math.max((d.total / maxVal) * 84, d.total > 0 ? 6 : 2);
             const showLabel = d.day === 1 || d.day % 5 === 0 || d.isToday;
             const isActive = d.isToday || hoveredDate === d.dateStr;
-            const barBg = d.total > 0
-              ? (isActive ? T.accent : "rgba(245, 158, 11, 0.52)")
-              : T.cardElevated;
+            const segmentTotal = d.segments.reduce((sum, segment) => sum + segment.value, 0);
+            const hasSegments = d.total > 0 && segmentTotal > 0;
             return (
               <div key={d.dateStr}
                 onMouseEnter={() => d.total > 0 && setHoveredDate(d.dateStr)}
                 onMouseLeave={() => setHoveredDate(null)}
                 onClick={() => d.total > 0 && onDayTap && onDayTap(d.dateStr)}
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, gap: 4, cursor: d.total > 0 ? "pointer" : "default" }}>
-                <div style={{ width: "100%", height: h, background: barBg, borderRadius: "3px 3px 0 0", transition: "height 0.25s ease, background 0.15s ease", minHeight: 2 }} />
-                <div className="tabular" style={{ fontSize: 8, lineHeight: "14px", color: isActive ? T.accent : T.textMuted, fontWeight: isActive ? 700 : 400, visibility: showLabel ? "visible" : "hidden" }}>{d.day}</div>
+                <div title={d.total > 0 ? `${fmt(d.total)} · ${d.segments.map((segment) => `${segment.name}: ${fmt(segment.value)}`).join(" · ")}` : undefined}
+                  style={{ width: "100%", height: `calc(${h / 84} * var(--chart-max))`, background: hasSegments ? "transparent" : T.cardElevated, display: "flex", flexDirection: "column-reverse", borderRadius: "4px 4px 1px 1px", overflow: "hidden", transition: "height 0.25s ease, filter 0.15s ease", filter: isActive && d.total > 0 ? "brightness(1.15)" : "none", minHeight: 2 }}>
+                  {hasSegments && d.segments.map((segment) => (
+                    <div key={segment.id ?? "other"} style={{ width: "100%", height: (segment.value / segmentTotal * 100) + "%", flexShrink: 0, background: segment.color }} />
+                  ))}
+                </div>
+                <div className="tabular" style={{ fontSize: 9, lineHeight: "14px", color: isActive ? T.accent : T.textMuted, fontWeight: isActive ? 700 : 400, visibility: showLabel ? "visible" : "hidden" }}>{d.day}</div>
               </div>
             );
           })}
         </div>
       </div>
+      {legend.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12, rowGap: 6, paddingTop: 10 }}>
+          {legend.map((segment) => (
+            <div key={segment.id ?? "other"} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: T.textSecondary }}>
+              <span aria-hidden="true" style={{ width: 7, height: 7, background: segment.color, borderRadius: 2, flexShrink: 0 }} />
+              {segment.name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -740,10 +887,10 @@ function AddTransactionSheet({ onClose, categories, cards, onSave, editTxn, defa
     onClose();
   };
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
+    <div className="sheet-overlay" style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0, 0, 0, 0.65)" }} className="fade-in" />
-      <div className="slide-up" style={{ position: "relative", width: "100%", maxWidth: 430, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(28px + env(safe-area-inset-bottom, 0px))", border: "1px solid " + T.border, borderBottom: "none", maxHeight: "90dvh", overflowY: "auto" }}>
-        <div style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
+      <div className="slide-up" role="dialog" aria-modal="true" style={{ position: "relative", width: "100%", maxWidth: 540, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(28px + env(safe-area-inset-bottom, 0px))", border: "1px solid " + T.border, borderBottom: "none", maxHeight: "90dvh", overflowY: "auto" }}>
+        <div className="sheet-handle" style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.3px" }}>{editTxn ? "Edit Transaction" : "Add Transaction"}</h2>
           <button onClick={onClose} aria-label="Close" style={{ background: T.cardElevated, border: "1px solid " + T.border, color: T.textSecondary, borderRadius: 999, width: 36, height: 36, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -786,7 +933,7 @@ function AddTransactionSheet({ onClose, categories, cards, onSave, editTxn, defa
         </div>
         {/* Category */}
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.05em", color: T.textMuted, marginBottom: 8 }}>CATEGORY</div>
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.05em", color: T.textMuted, marginBottom: 8 }}>{isSplitActive && myShareCategoryId && myShareCategoryId !== categoryId ? "REMAINDER CATEGORY" : "CATEGORY"}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {categories
               .filter((c) => cardId === "salary" ? true : !c.salaryOnly)
@@ -852,9 +999,9 @@ function AddTransactionSheet({ onClose, categories, cards, onSave, editTxn, defa
                   const remainder = parsedAmount - parsedMyShare;
                   return (
                     <div className="tabular" style={{ fontSize: 11, color: T.accent, marginTop: 10, background: T.accentSoft, border: "1px solid " + T.accent + "33", padding: "8px 12px", borderRadius: 10 }}>
-                      {myShareCatName
-                        ? `${fmt(parsedMyShare)} → ${myShareCatName} · ${fmt(remainder)} → ${mainCatName}`
-                        : `${fmt(parsedMyShare)} → ${mainCatName} (${fmt(remainder)} excluded from budgets)`}
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontWeight: 650 }}><span>Your share · {myShareCatName || mainCatName}</span><span>{fmt(parsedMyShare)}</span></div>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginTop: 7, color: T.textSecondary }}><span>{myShareCatName ? "Remainder · " + mainCatName : "Remainder · excluded from budgets"}</span><span>{fmt(remainder)}</span></div>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid " + T.border, paddingTop: 8, marginTop: 8, color: T.text, fontWeight: 700 }}><span>Full card charge</span><span>{fmt(parsedAmount)}</span></div>
                     </div>
                   );
                 })()}
@@ -925,13 +1072,15 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
   // Budget only from categories with a real positive numeric budget (aligned with CATEGORY BUDGETS)
   const totalBudget = cardCategories.reduce((s, c) => s + (Number(c.budget) > 0 ? Number(c.budget) : 0), 0);
   const budgetedCatIds = new Set(cardCategories.filter((c) => Number(c.budget) > 0).map((c) => c.id));
-  const budgetedSpent = mixedCycleTxns.filter((t) => budgetedCatIds.has(t.categoryId)).reduce((s, t) => s + t.amount, 0);
+  const budgetedTxns = mixedCycleTxns.filter((t) => budgetedCatIds.has(t.categoryId));
+  const budgetedSpent = budgetedTxns.reduce((s, t) => s + t.amount, 0);
+  const budgetedSegments = getCategorySpendSegments(budgetedTxns, cardCategories.filter((cat) => budgetedCatIds.has(cat.id)));
   const budgetBurn = totalBudget > 0 ? Math.round((budgetedSpent / totalBudget) * 100) : 0;
 
   // Donut — all spend categories except salary-only
   const getDonutData = (mk) => categories
     .filter((c) => !c.salaryOnly)
-    .map((c) => ({ name: c.name, color: c.color, value: getMonthTxns(mk).filter((t) => t.categoryId === c.id).reduce((s, t) => s + t.amount, 0) }))
+    .map((c) => ({ name: c.name, color: getChartColor(c.color), value: getMonthTxns(mk).filter((t) => t.categoryId === c.id).reduce((s, t) => s + t.amount, 0) }))
     .filter((d) => d.value > 0);
 
   // Day tap handler
@@ -944,18 +1093,18 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
   const periodRangeLabel = `${periodStart.getDate()} ${periodStart.toLocaleString("en-IN", { month: "short" })} – ${periodEnd.getDate()} ${periodEnd.toLocaleString("en-IN", { month: "short" })}`;
 
   return (
-    <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px" }}>
+    <div className="app-content home-page">
       {/* Header & Period Selector */}
-      <div style={{ marginBottom: 16 }}>
+      <div className="page-head" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.5px" }}>Overview</h1>
+          <h1 className="page-title">Overview</h1>
           <div className="tabular" style={{ fontSize: 12, color: T.textSecondary, fontWeight: 500 }}>{getMonthLabel(selectedMonth)} · {periodRangeLabel}</div>
         </div>
-        <div style={{ display: "flex", gap: 4, overflowX: "auto", background: T.cardElevated, border: "1px solid " + T.border, borderRadius: 10, padding: 4 }}>
+        <div className="period-control">
           {months.map((m) => {
             const active = selectedMonth === m;
             return (
-              <button key={m} onClick={() => setSelectedMonth(m)}
+              <button key={m} aria-pressed={active} onClick={() => setSelectedMonth(m)}
                 className="tabular"
                 style={{ flex: 1, minWidth: 44, minHeight: 36, padding: "8px 8px", borderRadius: 8, border: "none", background: active ? T.accent : "transparent", color: active ? T.bg : T.textSecondary, fontSize: 11, cursor: "pointer", fontWeight: active ? 700 : 500, whiteSpace: "nowrap" }}>
                 {getMonthLabel(m).split(" ")[0]}
@@ -966,36 +1115,40 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
       </div>
 
       {/* KPI Summary Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
-        {[
-          { label: "SPENDS", value: fmtK(totalSpent), color: T.text },
-          { label: "BUDGET USED", value: budgetBurn + "%", color: budgetBurn >= 100 ? T.danger : budgetBurn >= 75 ? T.warning : T.text },
-        ].map((s) => (
-          <Card key={s.label} style={{ padding: "14px 14px" }}>
-            <div style={{ fontSize: 10, color: T.textMuted, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>{s.label}</div>
-            <div className="tabular" style={{ fontSize: 22, fontWeight: 800, color: s.color, letterSpacing: "-0.5px" }}>{s.value}</div>
-          </Card>
-        ))}
+      <div className="home-summary">
+        <Card className="metric-card metric-hero">
+          <div className="metric-head"><span>Total spends</span><span className="metric-icon"><Icon name="rupee" size={15} /></span></div>
+          <div className="tabular metric-value">{fmt(totalSpent)}</div>
+          <div className="metric-sub">Salary period · {periodRangeLabel}</div>
+        </Card>
+        <Card className="metric-card metric-budget">
+          <div className="metric-head"><span>Budget used</span><span className="metric-icon"><Icon name="wallet" size={15} /></span></div>
+          <div className="tabular metric-value" style={{ color: budgetBurn >= 100 ? T.danger : budgetBurn >= 75 ? T.warning : T.text }}>
+            {totalBudget > 0 ? budgetBurn + "%" : "—"}
+          </div>
+          <ProgressBar value={budgetedSpent} max={totalBudget} segments={budgetedSegments} height={7} />
+          <div className="metric-sub tabular">{totalBudget > 0 ? fmt(budgetedSpent) + " of " + fmt(totalBudget) : "No category budgets set"}</div>
+        </Card>
       </div>
 
       {/* Bar Chart */}
-      <Card style={{ marginBottom: 12, padding: "16px 16px 12px" }}>
+      <Card className="activity-card" style={{ marginBottom: 12, padding: "18px 17px 15px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>Daily Spends</div>
-            <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>Tap a bar to view day details</div>
+            <div className="chart-heading">Daily spending</div>
+            <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>Select a day to see transactions</div>
           </div>
           <div className="tabular" style={{ fontSize: 18, fontWeight: 800, color: T.accent }}>{fmt(totalSpent)}</div>
         </div>
         {currentTxns.length === 0
           ? <div style={{ textAlign: "center", color: T.textMuted, padding: 32, fontSize: 13 }}>No spends in {getMonthLabel(selectedMonth)}</div>
-          : <DailyBarChart transactions={currentTxns} monthKey={selectedMonth} onDayTap={handleDayTap} />
+          : <DailyBarChart transactions={currentTxns} categories={categories} monthKey={selectedMonth} onDayTap={handleDayTap} />
         }
       </Card>
 
       {/* Donut */}
-      <Card style={{ padding: 16, marginBottom: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>By Category</div>
+      <Card className="category-chart" style={{ padding: 18, marginBottom: 16 }}>
+        <div className="chart-heading" style={{ marginBottom: 18 }}>Spending by category</div>
         {(() => {
           const data = getDonutData(selectedMonth);
           const total = data.reduce((s, d) => s + d.value, 0);
@@ -1008,7 +1161,7 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
       {/* Category Budgets — salary spend uses calendar month, card spend uses
           each card's own billing cycle; combined into one total per category */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 10, letterSpacing: "0.05em", textTransform: "uppercase" }}>CATEGORY BUDGETS</div>
+        <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 10, letterSpacing: "0.05em", textTransform: "uppercase" }}>Category budgets</div>
         {(() => {
           const categoriesWithSpend = cardCategories.filter((cat) => mixedCycleTxns.some((t) => t.categoryId === cat.id));
 
@@ -1033,11 +1186,11 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
                           </div>
                           <div style={{ fontSize: 14, fontWeight: 600 }}>{cat.name}</div>
                         </div>
-                        <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: cat.budget > 0 && spent > cat.budget ? T.danger : T.textSecondary }}>
+                        <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: cat.budget > 0 && spent >= cat.budget ? T.danger : cat.budget > 0 && spent >= 0.75 * cat.budget ? T.warning : T.textSecondary }}>
                           {cat.budget > 0 ? `${fmt(spent)} / ${fmt(cat.budget)}` : fmt(spent)}
                         </div>
                       </div>
-                      {cat.budget > 0 && <ProgressBar value={spent} max={cat.budget} color={T.accent} height={6} />}
+                      {cat.budget > 0 && <ProgressBar value={spent} max={cat.budget} color={cat.color} height={6} />}
                     </div>
                     {isExpanded && (
                       <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)", background: "rgba(255, 255, 255, 0.02)", padding: "4px 16px 8px" }}>
@@ -1076,8 +1229,8 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
       </div>
 
       {/* Recent Transactions */}
-      <Card style={{ padding: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, padding: "16px 16px 10px" }}>Recent Transactions</div>
+      <Card className="recent-list" style={{ padding: 0 }}>
+        <div className="section-title" style={{ padding: "18px 17px 12px" }}>Recent transactions</div>
         {(() => {
           const today = new Date();
           const localTodayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -1123,10 +1276,10 @@ function HomePage({ transactions, categories, salary, cards, emis = [], onEditTx
 
       {/* Day tap popup */}
       {selectedDay && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
+        <div className="sheet-overlay" style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
           <div onClick={() => setSelectedDay(null)} style={{ position: "absolute", inset: 0, background: "rgba(0, 0, 0, 0.65)" }} />
-          <div className="slide-up" style={{ position: "relative", width: "100%", maxWidth: 430, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(32px + env(safe-area-inset-bottom, 0px))", maxHeight: "65dvh", overflowY: "auto", border: "1px solid " + T.border, borderBottom: "none" }}>
-            <div style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
+          <div className="slide-up" role="dialog" aria-modal="true" style={{ position: "relative", width: "100%", maxWidth: 540, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(32px + env(safe-area-inset-bottom, 0px))", maxHeight: "65dvh", overflowY: "auto", border: "1px solid " + T.border, borderBottom: "none" }}>
+            <div className="sheet-handle" style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
               <div className="tabular" style={{ fontSize: 16, fontWeight: 700 }}>
                 {parseLocalDate(selectedDay.date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
@@ -1461,7 +1614,7 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
     const spent = txns.reduce((s, t) => s + t.amount, 0);
     const sal = salary[mk] || 0;
     const savings = Math.max(0, sal - spent);
-    const catData = categories.map((c) => ({ name: c.name, color: c.color, value: txns.filter((t) => t.categoryId === c.id).reduce((s, t) => s + t.amount, 0) })).filter((d) => d.value > 0);
+    const catData = categories.map((c) => ({ name: c.name, color: getChartColor(c.color), value: txns.filter((t) => t.categoryId === c.id).reduce((s, t) => s + t.amount, 0) })).filter((d) => d.value > 0);
     if (savings > 0) catData.push({ name: "Savings", color: T.success, value: savings });
     return catData;
   };
@@ -1505,21 +1658,21 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
   const salPeriodLabel = `${salStart.getDate()} ${salStart.toLocaleString("en-IN", { month: "short" })} – ${salEnd.getDate()} ${salEnd.toLocaleString("en-IN", { month: "short" })}`;
 
   return (
-    <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px" }}>
+    <div className="app-content salary-page">
       {/* Header & Period Selector */}
-      <div style={{ marginBottom: 16 }}>
+      <div className="page-head" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.5px" }}>Salary</h1>
+            <h1 className="page-title">Salary</h1>
             <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 2 }}>Salary period tracking</div>
           </div>
           <div className="tabular" style={{ fontSize: 12, color: T.textSecondary, fontWeight: 500 }}>{getMonthLabel(selectedSalaryMonth)} · {salPeriodLabel}</div>
         </div>
-        <div style={{ display: "flex", gap: 4, overflowX: "auto", background: T.cardElevated, border: "1px solid " + T.border, borderRadius: 10, padding: 4 }}>
+        <div className="period-control">
           {months.map((m) => {
             const active = selectedSalaryMonth === m;
             return (
-              <button key={m} onClick={() => setSelectedSalaryMonth(m)}
+              <button key={m} aria-pressed={active} onClick={() => setSelectedSalaryMonth(m)}
                 className="tabular"
                 style={{ flex: 1, minWidth: 44, minHeight: 36, padding: "8px 8px", borderRadius: 8, border: "none", background: active ? T.accent : "transparent", color: active ? T.bg : T.textSecondary, fontSize: 11, cursor: "pointer", fontWeight: active ? 700 : 500, whiteSpace: "nowrap" }}>
                 {getMonthLabel(m).split(" ")[0]}
@@ -1529,6 +1682,7 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
         </div>
       </div>
 
+      <div className="review-section">
       <ReviewQueue
         staging={staging}
         categories={categories}
@@ -1536,6 +1690,8 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
         onConfirm={onConfirmStaging}
         onDiscard={onDiscardStaging}
       />
+      </div>
+      <div className="salary-month">
       <MonthScroller months={months} currentMonth={selectedSalaryMonth} onMonthChange={setSelectedSalaryMonth}
         renderMonth={(mk) => {
           const txns = getMonthTxns(mk);
@@ -1544,7 +1700,7 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
           const { start, end } = getSalaryPeriod(mk);
           const periodLabel = start.getDate() + " " + start.toLocaleString("en-IN", { month: "short" }) + " – " + end.getDate() + " " + end.toLocaleString("en-IN", { month: "short" });
           return (
-            <Card style={{ padding: 16, marginBottom: 16 }}>
+            <Card className="salary-summary-card" style={{ padding: 18, marginBottom: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
                 <div><div className="tabular" style={{ fontSize: 14, fontWeight: 600 }}>{getMonthLabel(mk)}</div><div className="tabular" style={{ fontSize: 11, color: T.textMuted }}>{periodLabel}</div></div>
                 {editingMonth === mk ? (
@@ -1573,13 +1729,14 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
                   <div style={{ fontSize: 11, color: T.textSecondary, marginTop: 2 }}>Remaining</div>
                 </div>
               </div>
-              {sal > 0 && <ProgressBar value={spent} max={sal} color={T.accent} />}
-              <div style={{ marginTop: 16 }}>{renderCalendar(mk)}</div>
+              {sal > 0 && <ProgressBar value={spent} max={sal} segments={getCategorySpendSegments(txns, categories)} />}
+              <div className="salary-calendar" style={{ marginTop: 16 }}>{renderCalendar(mk)}</div>
             </Card>
           );
         }} />
-      <Card style={{ padding: 16, marginBottom: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Salary Breakdown</div>
+      </div>
+      <Card className="salary-donut" style={{ padding: 18, marginBottom: 16 }}>
+        <div className="chart-heading" style={{ marginBottom: 18 }}>Salary breakdown</div>
         {(() => {
           const data = getDonutData(selectedSalaryMonth);
           const total = salary[selectedSalaryMonth] || 0;
@@ -1590,8 +1747,8 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
       </Card>
 
       {/* Category-wise breakdown with expandable transactions */}
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 10, letterSpacing: "0.05em", textTransform: "uppercase" }}>SALARY CATEGORIES</div>
+      <div className="salary-categories" style={{ marginBottom: 16 }}>
+        <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 10, letterSpacing: "0.05em", textTransform: "uppercase" }}>Salary categories</div>
         {(() => {
           const salaryCatTxns = getMonthTxns(selectedSalaryMonth);
           const catsWithSalarySpend = categories.filter((c) => salaryCatTxns.some((t) => t.categoryId === c.id));
@@ -1642,10 +1799,10 @@ function SalaryPage({ transactions, categories, salary, setSalary, staging = [],
         })()}
       </div>
       {selectedDate && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
+        <div className="sheet-overlay" style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
           <div onClick={() => setSelectedDate(null)} style={{ position: "absolute", inset: 0, background: "rgba(0, 0, 0, 0.65)" }} />
-          <div className="slide-up" style={{ position: "relative", width: "100%", maxWidth: 430, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(32px + env(safe-area-inset-bottom, 0px))", maxHeight: "65dvh", overflowY: "auto", border: "1px solid " + T.border, borderBottom: "none" }}>
-            <div style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
+          <div className="slide-up" role="dialog" aria-modal="true" style={{ position: "relative", width: "100%", maxWidth: 540, background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(32px + env(safe-area-inset-bottom, 0px))", maxHeight: "65dvh", overflowY: "auto", border: "1px solid " + T.border, borderBottom: "none" }}>
+            <div className="sheet-handle" style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
             <div className="tabular" style={{ fontSize: 16, fontWeight: 700, marginBottom: 14 }}>{parseLocalDate(selectedDate.date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</div>
             {selectedDate.txns.map((t, tIdx) => {
               const cat = categories.find((c) => c.id === t.categoryId);
@@ -1694,9 +1851,9 @@ function AddEmiSheet({ onClose, onSave, cards, categories, initialEmi = null }) 
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0, 0, 0, 0.65)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="slide-up" style={{ width: "100%", maxWidth: 430, maxHeight: "92dvh", overflowY: "auto", background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(28px + env(safe-area-inset-bottom, 0px))", border: "1px solid " + T.border, borderBottom: "none" }}>
-        <div style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
+    <div className="sheet-overlay" style={{ position: "fixed", inset: 0, background: "rgba(0, 0, 0, 0.65)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="slide-up" role="dialog" aria-modal="true" style={{ width: "100%", maxWidth: 540, maxHeight: "92dvh", overflowY: "auto", background: T.card, borderRadius: "20px 20px 0 0", padding: "12px 20px calc(28px + env(safe-area-inset-bottom, 0px))", border: "1px solid " + T.border, borderBottom: "none" }}>
+        <div className="sheet-handle" style={{ width: 36, height: 4, borderRadius: 999, background: T.borderStrong, margin: "0 auto 14px" }} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.3px" }}>{initialEmi ? "Edit EMI" : "Add EMI"}</div>
@@ -1826,10 +1983,10 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
   };
 
   return (
-    <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
+    <div className="app-content cards-page">
+      <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.5px" }}>Cards</h1>
+          <h1 className="page-title">Cards</h1>
           <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 2 }}>Utilization & billing cycles</div>
         </div>
         <button onClick={onAddEmi} style={{ display: "inline-flex", alignItems: "center", gap: 5, minHeight: 36, padding: "8px 13px", borderRadius: 10, border: "1px solid " + T.accent + "44", background: T.accentSoft, color: T.accent, fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0 }}>
@@ -1838,11 +1995,11 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
       </div>
 
       {/* Shared month selector — matches HomePage segmented #222228 control */}
-      <div ref={pillsScrollRef} style={{ display: "flex", gap: 4, overflowX: "auto", background: T.cardElevated, border: "1px solid " + T.border, borderRadius: 10, padding: 4, marginBottom: 18 }}>
+      <div ref={pillsScrollRef} className="period-control cards-month" style={{ marginBottom: 18 }}>
         {months.map((m) => {
           const active = m === selectedCatMonth;
           return (
-            <button key={m} data-active={active} onClick={() => setSelectedCatMonth(m)}
+            <button key={m} data-active={active} aria-pressed={active} onClick={() => setSelectedCatMonth(m)}
               className="tabular"
               style={{ flex: "1 0 auto", minHeight: 36, padding: "8px 12px", borderRadius: 8, border: "none", background: active ? T.accent : "transparent", color: active ? T.bg : T.textSecondary, fontSize: 11, cursor: "pointer", fontWeight: active ? 700 : 500, whiteSpace: "nowrap" }}>
               {getMonthLabel(m)}
@@ -1852,9 +2009,9 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
       </div>
 
       {emis.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
+        <div className="emi-section" style={{ marginBottom: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>ACTIVE EMIs</div>
+            <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>Active EMIs</div>
             <div className="tabular" style={{ fontSize: 11, color: T.textMuted }}>{emis.length} active</div>
           </div>
           <Card>
@@ -1889,9 +2046,10 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
         </div>
       )}
 
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>UTILIZATION</div>
+      <div className="util-section" style={{ marginBottom: 24 }}>
+        <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>Card utilization</div>
         {cards.length === 0 && <div style={{ color: T.textMuted, fontSize: 13, padding: "12px 0" }}>No cards added yet. Go to Setup to add your cards.</div>}
+        <div className="util-grid">
         {cards.map((card) => {
           const txns = getCardTxns(card, selectedCatMonth);
           const spent = txns.reduce((s, t) => s + t.amount, 0);
@@ -1909,38 +2067,34 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
           const latestPayment = cardPayments.sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date))[0] || null;
 
           return (
-            <Card key={card.id} style={{ marginBottom: 10, border: "1px solid " + (isExpanded ? T.accent + "66" : T.border) }}>
-              <div onClick={() => setExpandedCard(isExpanded ? null : card.id)} style={{ padding: 16, cursor: "pointer" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: T.cardElevated, border: "1px solid " + T.border, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <Icon name="creditCard" size={17} color={isExpanded ? T.accent : T.textSecondary} />
-                    </div>
+            <Card key={card.id} className="util-card" expanded={isExpanded} style={{ marginBottom: 10, border: "1px solid " + (isExpanded ? T.accent + "66" : T.border) }}>
+              <div className="util-summary" onClick={() => setExpandedCard(isExpanded ? null : card.id)} style={{ padding: 18, background: `linear-gradient(135deg, ${/^#[0-9a-f]{6}$/i.test(card.color || "") ? card.color : T.accent}16, transparent 55%)` }}>
+                <button onClick={(e) => { e.stopPropagation(); setExpandedCard(isExpanded ? null : card.id); }} aria-expanded={isExpanded}
+                  style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 20, background: "none", border: "none", color: T.text, textAlign: "left", cursor: "pointer" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                    <div className="card-heading-icon"><Icon name="creditCard" size={19} color={card.color || T.accent} /></div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{card.name}</div>
-                      <div className="tabular" style={{ fontSize: 11, color: T.textSecondary, marginTop: 2 }}>•••• {card.last4} · {cycleRange}</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{card.name}</div>
+                      <div className="tabular" style={{ fontSize: 11, color: T.textSecondary, marginTop: 4 }}>•••• {card.last4} · {cycleRange}</div>
                     </div>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-                    {latestPayment && (
-                      <div className="tabular" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: T.success, fontWeight: 600, background: T.successSoft, border: "1px solid " + T.success + "33", padding: "3px 9px", borderRadius: 999 }}>
-                        <Icon name="check" size={11} color={T.success} strokeWidth={2.2} />
-                        <span>Paid {latestPayment.date}{Number(latestPayment.amount) > 0 ? ` · ${fmt(latestPayment.amount)}` : ""}</span>
-                      </div>
-                    )}
-                  </div>
+                  <Icon name="chevronRight" size={18} color={T.textSecondary} style={{ flexShrink: 0, transform: isExpanded ? "rotate(90deg)" : "none" }} />
+                </button>
+                <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 6 }}>Billing cycle spend</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 13 }}>
+                  <div className="tabular card-money" style={{ color: pct > 90 ? T.danger : pct > 70 ? T.warning : T.text }}>{fmt(spent)}</div>
+                  <button className="card-action" onClick={(e) => { e.stopPropagation(); onAddSpend(card.id); }}><Icon name="plus" size={14} /> Spend</button>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                  <div className="tabular" style={{ fontSize: 17, fontWeight: 700, color: pct > 90 ? T.danger : pct > 70 ? T.warning : T.text }}>{fmt(spent)}</div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <div className="tabular" style={{ fontSize: 11, color: T.textSecondary }}>of {fmt(card.limit)} · {pct}%</div>
-                    <button onClick={(e) => { e.stopPropagation(); onAddSpend(card.id); }}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 34, background: T.cardElevated, border: "1px solid " + T.borderStrong, color: T.accent, borderRadius: 999, padding: "6px 11px", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                      <Icon name="plus" size={12} color={T.accent} /> Spend
-                    </button>
-                  </div>
+                <ProgressBar value={spent} max={card.limit} color={card.color} height={7} />
+                <div className="tabular" style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: T.textSecondary, marginTop: 8 }}>
+                  <span>Limit {fmt(card.limit)}</span><span>{pct}% used</span>
                 </div>
-                <ProgressBar value={spent} max={card.limit} color={T.accent} height={6} />
+                {latestPayment && (
+                  <div className="payment-line tabular">
+                    <Icon name="check" size={13} color={T.success} strokeWidth={2.2} />
+                    <span>Payment {Number(latestPayment.amount) > 0 ? fmt(latestPayment.amount) + " · " : ""}{latestPayment.date}</span>
+                  </div>
+                )}
               </div>
               {isExpanded && (
                 <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)", background: "rgba(255, 255, 255, 0.02)", padding: "0 16px 10px" }}>
@@ -1977,11 +2131,12 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
             </Card>
           );
         })}
+        </div>
       </div>
 
       <div style={{ marginBottom: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>CATEGORY BUDGETS</div>
+          <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>Category budgets</div>
         </div>
         {(() => {
           // Card-only transactions for selected month using billing cycle
@@ -2014,11 +2169,11 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
                           </div>
                           <div style={{ fontSize: 14, fontWeight: 600 }}>{cat.name}</div>
                         </div>
-                        <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: cat.budget > 0 && spent > cat.budget ? T.danger : T.textSecondary }}>
+                        <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: cat.budget > 0 && spent >= cat.budget ? T.danger : cat.budget > 0 && spent >= 0.75 * cat.budget ? T.warning : T.textSecondary }}>
                           {cat.budget > 0 ? `${fmt(spent)} / ${fmt(cat.budget)}` : fmt(spent)}
                         </div>
                       </div>
-                      {cat.budget > 0 && <ProgressBar value={spent} max={cat.budget} color={T.accent} height={6} />}
+                      {cat.budget > 0 && <ProgressBar value={spent} max={cat.budget} color={cat.color} height={6} />}
                     </div>
                     {isExpanded && (
                       <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)", background: "rgba(255, 255, 255, 0.02)", padding: "4px 16px 8px" }}>
@@ -2054,7 +2209,7 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
       </div>
 
       <div>
-        <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>CARD-WISE SPEND BREAKDOWN</div>
+        <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, marginBottom: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>Card-wise spend breakdown</div>
         <select value={selectedCard} onChange={(e) => setSelectedCard(e.target.value)}
           style={{ width: "100%", background: T.cardElevated, border: "1px solid " + T.border, borderRadius: 10, padding: "12px 16px", color: T.text, fontSize: 14, outline: "none", marginBottom: 14, colorScheme: "dark" }}>
           <option value="all">All Cards</option>
@@ -2092,7 +2247,7 @@ function CardsPage({ transactions, categories, cards, payments, emis, onAddSpend
                           <span style={{ fontWeight: 600, color: T.text }}>{fmt(spent)}</span>
                         </div>
                       </div>
-                      <ProgressBar value={spent} max={total} color={T.accent} height={6} />
+                      <ProgressBar value={spent} max={total} color={cat.color} height={6} />
                     </div>
                   );
                 })}
@@ -2114,10 +2269,10 @@ function SetupPage({ categories, setCategories, cards, setCards, onSignOut, user
   const [showAddCard, setShowAddCard] = useState(false);
 
   return (
-    <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 24 }}>
+    <div className="app-content settings-page">
+      <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 24 }}>
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.5px", marginBottom: 4 }}>Setup</h1>
+          <h1 className="page-title" style={{ marginBottom: 4 }}>Setup</h1>
           <div style={{ fontSize: 12, color: T.textSecondary }}>Categories & cards</div>
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
@@ -2128,7 +2283,7 @@ function SetupPage({ categories, setCategories, cards, setCards, onSignOut, user
 
       <div style={{ marginBottom: 28 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>CATEGORIES</div>
+          <div className="section-title" style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>Categories</div>
           <button onClick={() => setShowAddCat(true)} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: T.accentSoft, border: "1px solid " + T.accent + "44", color: T.accent, borderRadius: 10, minHeight: 36, padding: "8px 13px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
             <Icon name="plus" size={13} color={T.accent} /> Add
           </button>
@@ -2229,7 +2384,7 @@ function SetupPage({ categories, setCategories, cards, setCards, onSignOut, user
 
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>CREDIT CARDS</div>
+          <div className="section-title">Credit cards</div>
           <button onClick={() => setShowAddCard(true)} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: T.accentSoft, border: "1px solid " + T.accent + "44", color: T.accent, borderRadius: 10, minHeight: 36, padding: "8px 13px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
             <Icon name="plus" size={13} color={T.accent} /> Add
           </button>
@@ -2329,10 +2484,10 @@ function SetupPage({ categories, setCategories, cards, setCards, onSignOut, user
 // ─── LOGIN SCREEN ─────────────────────────────────────────────────────────────
 function LoginScreen({ onLogin, loading }) {
   return (
-    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: T.bg, padding: 32, gap: 24, maxWidth: 430, margin: "0 auto" }}>
+    <div className="auth-screen" style={{ height: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: T.bg, padding: 32, gap: 24, margin: "0 auto" }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ width: 64, height: 64, borderRadius: 14, background: T.card, border: "1px solid " + T.borderStrong, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-          <Icon name="rupee" size={30} color={T.accent} />
+        <div className="brand-mark" style={{ width: 66, height: 66, borderRadius: 20, margin: "0 auto 20px" }}>
+          <Icon name="rupee" size={32} color={T.bg} />
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: T.text, marginBottom: 8 }}>Spends Tracker</h1>
         <p style={{ fontSize: 14, color: T.textSecondary, lineHeight: 1.6 }}>Your personal finance dashboard.<br />All data synced across devices.</p>
@@ -2529,48 +2684,49 @@ export default function App() {
     finally { setAuthLoading(false); }
   };
 
-  if (user === undefined) return <LoadingScreen />;
-  if (!user) return <LoginScreen onLogin={handleLogin} loading={authLoading} />;
-  if (!dataReady) return <LoadingScreen />;
+  if (user === undefined || (user && !dataReady)) return <><style>{globalCSS}</style><LoadingScreen /></>;
+  if (!user) return <><style>{globalCSS}</style><LoginScreen onLogin={handleLogin} loading={authLoading} /></>;
 
   return (
     <>
       <style>{globalCSS}</style>
-      <div style={{ height: "100dvh", width: "100%", display: "flex", flexDirection: "column", background: T.bg, maxWidth: 430, margin: "0 auto", position: "relative", overflowX: "hidden" }}>
-        <div style={{ paddingTop: "env(safe-area-inset-top, 12px)", background: T.bg }} />
-        <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+      <div className="app-shell">
+        <header className="mobile-topbar">
+          <div className="brand"><span className="brand-mark"><Icon name="rupee" size={19} strokeWidth={2} /></span>Spends Tracker</div>
+          {staging.length > 0 && <button className="mobile-inbox" onClick={() => setPage("salary")} aria-label={staging.length + " pending imports"}><Icon name="inbox" size={15} /> {staging.length} pending</button>}
+        </header>
+        <main className="app-main">
           {page === "home" && <HomePage transactions={transactions} categories={categories} salary={salary} cards={cards} emis={emis} onEditTxn={(t) => { setEditTxn(t); setShowAddSheet(true); }} onEditEmi={(emi) => { setEditingEmi(emi); setShowAddEmi(true); }} />}
           {page === "salary" && <SalaryPage transactions={transactions} categories={categories} salary={salary} setSalary={handleSetSalary} staging={staging} cards={cards} onConfirmStaging={handleConfirmStaging} onDiscardStaging={handleDiscardStaging} onEditTxn={(t) => { setEditTxn(t); setShowAddSheet(true); }} />}
           {page === "cards" && <CardsPage transactions={transactions} categories={categories} cards={cards} payments={payments} emis={emis} onAddEmi={() => { setEditingEmi(null); setShowAddEmi(true); }} onEditEmi={(emi) => { setEditingEmi(emi); setShowAddEmi(true); }} onDeleteEmi={handleDeleteEmi} onAddSpend={(cardId) => { setDefaultCardId(cardId); setEditTxn(null); setShowAddSheet(true); }} onEditTxn={(t) => { setEditTxn(t); setShowAddSheet(true); }} />}
           {page === "setup" && <SetupPage categories={categories} setCategories={handleSetCategories} cards={cards} setCards={handleSetCards} onSignOut={signOutUser} user={user} />}
-        </div>
-        <div style={{ position: "relative", background: T.card, borderTop: "1px solid " + T.border, paddingTop: 6, paddingBottom: "max(8px, env(safe-area-inset-bottom, 8px))", display: "flex", alignItems: "center", justifyContent: "space-around", zIndex: 50, minHeight: 62 }}>
-          {[NAV_ITEMS[0], NAV_ITEMS[1], null, NAV_ITEMS[2], NAV_ITEMS[3]].map((item) => {
-            if (!item) {
-              return (
-                <div key="add-txn" style={{ flex: 0.9, display: "flex", justifyContent: "center", alignItems: "center" }}>
-                  <button onClick={() => { setEditTxn(null); setDefaultCardId(null); setShowAddSheet(true); }}
-                    aria-label="Add transaction"
-                    style={{ width: 42, height: 42, borderRadius: 999, border: "none", outline: "none", background: T.accent, color: T.bg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <Icon name="plus" size={19} color={T.bg} strokeWidth={2.25} />
-                  </button>
-                </div>
-              );
-            }
+        </main>
+        <nav className="app-nav" aria-label="Main navigation">
+          <div className="brand desktop-only"><span className="brand-mark"><Icon name="rupee" size={20} strokeWidth={2} /></span>Spends Tracker</div>
+          {NAV_ITEMS.map((item) => {
             const active = page === item.id;
             return (
-              <button key={item.id} onClick={() => setPage(item.id)}
-                style={{ flex: 1, minHeight: 48, background: "none", border: "none", outline: "none", padding: "6px 0 4px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, cursor: "pointer", color: active ? T.accent : T.textSecondary, position: "relative" }}>
-                {active && <div style={{ position: "absolute", top: -6, width: 20, height: 2, borderRadius: 999, background: T.accent }} />}
-                <Icon name={item.icon} size={19} color={active ? T.accent : T.textMuted} />
-                <span style={{ fontSize: 10, fontWeight: active ? 600 : 500, color: active ? T.accent : T.textSecondary }}>{item.label}</span>
-                {item.id === "salary" && staging.length > 0 && (
-                  <div className="tabular" style={{ position: "absolute", top: 2, right: "22%", minWidth: 16, height: 16, padding: "0 4px", borderRadius: 999, background: T.accent, color: T.bg, fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{staging.length}</div>
-                )}
+              <button key={item.id} data-page={item.id} aria-current={active ? "page" : undefined} onClick={() => setPage(item.id)} className="nav-link">
+                <Icon name={item.icon} size={20} color={active ? T.accent : T.textSecondary} />
+                <span className="nav-label">{item.label}</span>
+                {item.id === "salary" && staging.length > 0 && <span className="nav-count tabular">{staging.length}</span>}
               </button>
             );
           })}
-        </div>
+          <div className="add-nav">
+            <button onClick={() => { setEditTxn(null); setDefaultCardId(null); setShowAddSheet(true); }} aria-label="Add transaction">
+              <Icon name="plus" size={23} color={T.bg} strokeWidth={2.3} />
+              <span className="desktop-only">Add transaction</span>
+            </button>
+          </div>
+          <div className="nav-profile desktop-only">
+            <div className="profile-avatar">{(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}</div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 12, fontWeight: 650, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.displayName || "Your account"}</div>
+              <div style={{ fontSize: 11, color: T.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.email}</div>
+            </div>
+          </div>
+        </nav>
       </div>
       {showAddEmi && <AddEmiSheet cards={cards} categories={categories} initialEmi={editingEmi} onClose={() => { setShowAddEmi(false); setEditingEmi(null); }} onSave={async (emi) => { await handleSaveEmi(emi); setShowAddEmi(false); setEditingEmi(null); }} />}
       {showAddSheet && (
